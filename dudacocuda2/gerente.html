@@ -1,0 +1,327 @@
+
+raw
+Gerente · HTML
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Gerente — Almoxarifado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/gerente.css" />
+</head>
+<body>
+ 
+<div class="layout">
+ 
+  <!-- ── SIDEBAR ───────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⚙</span>
+      <div>
+        <div class="logo-titulo">ALMOX</div>
+        <div class="logo-sub">GERENTE</div>
+      </div>
+    </div>
+ 
+    <nav class="sidebar-nav">
+      <button class="nav-btn ativo" onclick="mudarAba('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="mudarAba('movimentacoes', this)">
+        <span class="nav-icon">📦</span> Movimentações
+      </button>
+      <button class="nav-btn" onclick="mudarAba('estoque', this)">
+        <span class="nav-icon">🗄️</span> Estoque
+      </button>
+      <button class="nav-btn" onclick="mudarAba('alertas', this)">
+        <span class="nav-icon">🔔</span> Alertas
+        <span class="nav-badge" id="navBadgeAlertas">0</span>
+      </button>
+      <button class="nav-btn" onclick="mudarAba('relatorio', this)">
+        <span class="nav-icon">📋</span> Relatório
+      </button>
+    </nav>
+ 
+    <div class="sidebar-footer">
+      <a href="/" class="btn-totem">⌂ Ir ao Totem</a>
+    </div>
+  </aside>
+ 
+  <!-- ── CONTEÚDO PRINCIPAL ────────────────────────────────── -->
+  <main class="main">
+ 
+    <!-- ABA: DASHBOARD -->
+    <div id="aba-dashboard" class="aba ativa">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <button class="btn-atualizar" onclick="carregarDashboard()">↺ Atualizar</button>
+      </div>
+ 
+      <!-- Cards de totais -->
+      <div class="cards-totais" id="cardsTotais">
+        <!-- preenchido por JS -->
+      </div>
+ 
+      <div class="dashboard-grid">
+        <!-- Itens com funcionário -->
+        <div class="painel" id="painelComFuncionario">
+          <div class="painel-header">
+            <h2>📦 Itens em Uso</h2>
+            <span class="painel-sub" id="totalEmUso">0 itens</span>
+          </div>
+          <div class="painel-body" id="listaComFuncionario">
+            <p class="sem-dados">Nenhum item em uso.</p>
+          </div>
+        </div>
+ 
+        <!-- Alertas -->
+        <div class="painel" id="painelAlertas">
+          <div class="painel-header">
+            <h2>🔔 Alertas Recentes</h2>
+            <button class="btn-mini" onclick="marcarTodosLidos()">Marcar todos lidos</button>
+          </div>
+          <div class="painel-body" id="listaAlertas">
+            <p class="sem-dados">Sem alertas.</p>
+          </div>
+        </div>
+ 
+        <!-- Estoque baixo -->
+        <div class="painel" id="painelEstoqueBaixo">
+          <div class="painel-header">
+            <h2>⚠ Estoque Baixo</h2>
+          </div>
+          <div class="painel-body" id="listaEstoqueBaixo">
+            <p class="sem-dados">Todos os estoques OK.</p>
+          </div>
+        </div>
+ 
+        <!-- Últimas movimentações -->
+        <div class="painel painel-wide" id="painelUltimasMovs">
+          <div class="painel-header">
+            <h2>🕐 Últimas Movimentações</h2>
+          </div>
+          <div class="painel-body">
+            <div class="tabela-scroll">
+              <table class="tabela" id="tabelaUltimas">
+                <thead>
+                  <tr>
+                    <th>Funcionário</th><th>Setor</th><th>Item</th>
+                    <th>Qtd</th><th>Tipo</th><th>Status</th><th>Data/Hora</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyUltimas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ABA: MOVIMENTAÇÕES -->
+    <div id="aba-movimentacoes" class="aba">
+      <div class="page-header">
+        <h1>Movimentações</h1>
+      </div>
+      <div class="painel">
+        <div class="painel-body">
+          <div class="tabela-scroll">
+            <table class="tabela" id="tabelaMovs">
+              <thead>
+                <tr>
+                  <th>#</th><th>Funcionário</th><th>Setor</th><th>Item</th>
+                  <th>Qtd</th><th>Tipo</th><th>Status</th>
+                  <th>Retirada</th><th>Devolução</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMovs">
+                <tr><td colspan="9" class="sem-dados">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ABA: ESTOQUE -->
+    <div id="aba-estoque" class="aba">
+      <div class="page-header">
+        <h1>Gestão de Estoque</h1>
+        <button class="btn-primario" onclick="abrirModalNovoItem()">+ Novo Item</button>
+      </div>
+ 
+      <div class="filtros-gerente">
+        <select id="filtroCategoria" onchange="filtrarEstoque()">
+          <option value="">Todas as categorias</option>
+          <option value="ferramentas">Ferramentas</option>
+          <option value="artesanato">Artesanato</option>
+        </select>
+        <input type="text" id="buscaItem" placeholder="Buscar item..." oninput="filtrarEstoque()" />
+      </div>
+ 
+      <div class="painel">
+        <div class="painel-body">
+          <div class="tabela-scroll">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>Item</th><th>Categoria</th><th>Tipo</th><th>Armário</th>
+                  <th>Disponível</th><th>Total</th><th>% Stock</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyEstoque">
+                <tr><td colspan="8" class="sem-dados">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ABA: ALERTAS -->
+    <div id="aba-alertas" class="aba">
+      <div class="page-header">
+        <h1>Central de Alertas</h1>
+        <button class="btn-mini" onclick="marcarTodosLidos()">✓ Marcar todos como lidos</button>
+      </div>
+      <div id="listaAlertasCompleta" class="lista-alertas-grande">
+        <p class="sem-dados">Sem alertas.</p>
+      </div>
+    </div>
+ 
+    <!-- ABA: RELATÓRIO -->
+    <div id="aba-relatorio" class="aba">
+      <div class="page-header">
+        <h1>Relatório de Movimentações</h1>
+        <button class="btn-primario" onclick="exportarCSV()">⬇ Exportar CSV</button>
+      </div>
+ 
+      <div class="filtros-gerente">
+        <div class="filtro-grupo">
+          <label>Data Início</label>
+          <input type="date" id="filtroInicio" />
+        </div>
+        <div class="filtro-grupo">
+          <label>Data Fim</label>
+          <input type="date" id="filtroFim" />
+        </div>
+        <div class="filtro-grupo">
+          <label>Funcionário</label>
+          <select id="filtroFuncionario">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="filtro-grupo">
+          <label>Categoria</label>
+          <select id="filtroCategRel">
+            <option value="">Todas</option>
+            <option value="ferramentas">Ferramentas</option>
+            <option value="artesanato">Artesanato</option>
+          </select>
+        </div>
+        <button class="btn-primario" onclick="carregarRelatorio()">🔍 Filtrar</button>
+      </div>
+ 
+      <div class="painel">
+        <div class="painel-body">
+          <div id="resumoRelatorio" class="resumo-rel"></div>
+          <div class="tabela-scroll">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th>#</th><th>Funcionário</th><th>RFID</th><th>Setor</th>
+                  <th>Item</th><th>Categoria</th><th>Qtd</th><th>Tipo</th>
+                  <th>Status</th><th>Retirada</th><th>Devolução</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRelatorio">
+                <tr><td colspan="11" class="sem-dados">Use os filtros acima para gerar o relatório.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </main>
+</div>
+ 
+<!-- ── MODAL NOVO/EDITAR ITEM ──────────────────────────────── -->
+<div id="modalItem" class="modal oculto">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="modalTitulo">Novo Item</h2>
+      <button onclick="fecharModal()" class="modal-fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="itemId" />
+      <div class="campo-grupo">
+        <label>Nome do Item *</label>
+        <input type="text" id="itemNome" placeholder="Ex: Chave de Fenda" />
+      </div>
+      <div class="campos-row">
+        <div class="campo-grupo">
+          <label>Categoria *</label>
+          <select id="itemCategoria">
+            <option value="ferramentas">Ferramentas</option>
+            <option value="artesanato">Artesanato</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label>Tipo *</label>
+          <select id="itemTipo">
+            <option value="emprestimo">Empréstimo</option>
+            <option value="uso_unico">Uso Único</option>
+          </select>
+        </div>
+      </div>
+      <div class="campos-row">
+        <div class="campo-grupo">
+          <label>Quantidade Total *</label>
+          <input type="number" id="itemQtdTotal" min="1" value="1" />
+        </div>
+        <div class="campo-grupo">
+          <label>Disponível</label>
+          <input type="number" id="itemQtdDisp" min="0" value="1" />
+        </div>
+      </div>
+      <div class="campos-row">
+        <div class="campo-grupo">
+          <label>Unidade</label>
+          <select id="itemUnidade">
+            <option value="un">un</option>
+            <option value="rolo">rolo</option>
+            <option value="caixa">caixa</option>
+            <option value="kg">kg</option>
+            <option value="L">L</option>
+          </select>
+        </div>
+        <div class="campo-grupo">
+          <label>Armário</label>
+          <select id="itemArmario"></select>
+        </div>
+        <div class="campo-grupo">
+          <label>Peso Unitário (g)</label>
+          <input type="number" id="itemPeso" min="0" value="0" step="0.1" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-salvar" onclick="salvarItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ── OVERLAY LOADING ─────────────────────────────────────── -->
+<div id="overlay-loading" class="overlay-loading oculto">
+  <div class="loading-spinner"></div>
+</div>
+ 
+<div id="toastContainer" style="position:fixed;top:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px;"></div>
+ 
+<script src="js/gerente.js"></script>
+</body>
+</html>
+ 

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Controle da Tranca</title>
+</head>
+<body>
+
+    <h1>Controle de Acesso</h1>
+
+    <button onclick="abrirPorta()">
+        Abrir Porta
+    </button>
+
+    <p id="resultado"></p>
+
+    <script>
+        async function abrirPorta() {
+
+            try {
+
+                const resposta = await fetch(
+                    "http://localhost:5000/abrir",
+                    {
+                        method: "POST"
+                    }
+                );
+
+                const texto = await resposta.text();
+
+                document.getElementById("resultado").innerText = texto;
+
+            } catch (erro) {
+
+                document.getElementById("resultado").innerText =
+                    "Erro ao conectar";
+
+            }
+        }
+    </script>
+
+</body>
+</html>

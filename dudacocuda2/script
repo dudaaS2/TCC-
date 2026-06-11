@@ -1,0 +1,1 @@
+mkdir -p /home/claude/almoxarifado/{backend,frontend/{css,js,pages},database} && echo "Structure created"

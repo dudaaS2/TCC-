@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Totem Almoxarifado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/totem.css" />
+</head>
+<body>
+ 
+<!-- ═══ TELA 1: INÍCIO ════════════════════════════════════════ -->
+<div id="tela-inicio" class="tela ativa">
+  <div class="inicio-bg">
+    <div class="grid-lines"></div>
+  </div>
+  <div class="inicio-conteudo">
+    <div class="logo-area">
+      <div class="logo-icon">⚙</div>
+      <h1 class="logo-titulo">ALMOXARIFADO</h1>
+      <p class="logo-sub">SISTEMA DE CONTROLE DE FERRAMENTAS</p>
+    </div>
+    <div class="cartao-area">
+      <div class="cartao-animacao" id="cartaoAnim">
+        <div class="cartao-onda"></div>
+        <div class="cartao-onda"></div>
+        <div class="cartao-onda"></div>
+        <div class="rfid-icon">📶</div>
+      </div>
+      <p class="cartao-instrucao">APROXIME SEU CARTÃO</p>
+      <p class="cartao-sub">para acessar o sistema</p>
+    </div>
+ 
+    <!-- Input de simulação RFID -->
+    <div class="rfid-input-area">
+      <input type="text" id="rfidInput" placeholder="Simular RFID (ex: RFID001)" autocomplete="off" />
+      <button onclick="simularRFID()" class="btn-rfid-sim">▶ ENTRAR</button>
+    </div>
+ 
+    <div class="inicio-rodape">
+      <span>● SISTEMA ATIVO</span>
+      <span id="relogio">00:00:00</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══ TELA 2: MENU PRINCIPAL ════════════════════════════════ -->
+<div id="tela-menu" class="tela">
+  <header class="header-totem">
+    <div class="header-user">
+      <div class="user-avatar" id="userAvatar">👤</div>
+      <div class="user-info">
+        <span class="user-nome" id="userNome">-</span>
+        <span class="user-setor" id="userSetor">-</span>
+      </div>
+    </div>
+    <div class="header-center">
+      <span class="header-titulo">ALMOXARIFADO</span>
+    </div>
+    <div class="header-right">
+      <span id="relogioMenu" class="relogio-header">00:00:00</span>
+      <button class="btn-sair" onclick="sair()">✕ SAIR</button>
+    </div>
+  </header>
+ 
+  <div class="menu-grid">
+    <button class="menu-card ferramentas" onclick="irPara('tela-ferramentas')">
+      <div class="menu-card-icon">🔧</div>
+      <div class="menu-card-titulo">FERRAMENTAS</div>
+      <div class="menu-card-desc">Empréstimo e devolução de ferramentas</div>
+      <div class="menu-card-seta">→</div>
+    </button>
+    <button class="menu-card artesanato" onclick="irPara('tela-artesanato')">
+      <div class="menu-card-icon">🎨</div>
+      <div class="menu-card-titulo">USO PARA ARTESANATO</div>
+      <div class="menu-card-desc">Materiais de consumo e empréstimo</div>
+      <div class="menu-card-seta">→</div>
+    </button>
+    <button class="menu-card devolucao" onclick="irParaDevolucao()">
+      <div class="menu-card-icon">↩</div>
+      <div class="menu-card-titulo">DEVOLUÇÕES</div>
+      <div class="menu-card-desc">Devolver itens em seu poder</div>
+      <div class="menu-card-badge" id="badgeDevolucao">0</div>
+      <div class="menu-card-seta">→</div>
+    </button>
+  </div>
+</div>
+ 
+<!-- ═══ TELA 3: FERRAMENTAS ═══════════════════════════════════ -->
+<div id="tela-ferramentas" class="tela">
+  <header class="header-totem">
+    <button class="btn-voltar" onclick="irPara('tela-menu')">← VOLTAR</button>
+    <div class="header-center"><span class="header-titulo">🔧 FERRAMENTAS</span></div>
+    <div class="header-right">
+      <button class="btn-carrinho" onclick="irPara('tela-confirmar')">
+        🛒 <span id="totalCarrinhoF">0</span>
+      </button>
+    </div>
+  </header>
+ 
+  <div class="filtros-barra">
+    <button class="filtro-btn ativo" onclick="filtrarItens('todos', this)">Todos</button>
+    <button class="filtro-btn" onclick="filtrarItens('emprestimo', this)">Empréstimo</button>
+  </div>
+ 
+  <div class="itens-grid" id="gridFerramentas">
+    <!-- preenchido por JS -->
+  </div>
+</div>
+ 
+<!-- ═══ TELA 4: ARTESANATO ════════════════════════════════════ -->
+<div id="tela-artesanato" class="tela">
+  <header class="header-totem">
+    <button class="btn-voltar" onclick="irPara('tela-menu')">← VOLTAR</button>
+    <div class="header-center"><span class="header-titulo">🎨 ARTESANATO</span></div>
+    <div class="header-right">
+      <button class="btn-carrinho" onclick="irPara('tela-confirmar')">
+        🛒 <span id="totalCarrinhoA">0</span>
+      </button>
+    </div>
+  </header>
+ 
+  <div class="tabs-artesanato">
+    <button class="tab-btn ativo" id="tabEmprestimo" onclick="mudarAba('emprestimo')">EMPRÉSTIMO</button>
+    <button class="tab-btn" id="tabUsoUnico" onclick="mudarAba('uso_unico')">USO ÚNICO</button>
+  </div>
+ 
+  <div class="itens-grid" id="gridArtesanato">
+    <!-- preenchido por JS -->
+  </div>
+</div>
+ 
+<!-- ═══ TELA 5: CONFIRMAR PEDIDO ══════════════════════════════ -->
+<div id="tela-confirmar" class="tela">
+  <header class="header-totem">
+    <button class="btn-voltar" onclick="voltarDaConfirmacao()">← VOLTAR</button>
+    <div class="header-center"><span class="header-titulo">📋 CONFIRMAR PEDIDO</span></div>
+    <div class="header-right"></div>
+  </header>
+ 
+  <div class="confirmar-conteudo">
+    <div class="lista-pedido" id="listaPedido">
+      <!-- preenchido por JS -->
+    </div>
+ 
+    <div class="confirmar-footer">
+      <div class="rfid-confirmar">
+        <p>Aproxime seu cartão novamente para confirmar</p>
+        <div class="cartao-mini">
+          <div class="rfid-icon-mini">📶</div>
+        </div>
+        <input type="text" id="rfidConfirma" placeholder="RFID para confirmar" />
+        <button class="btn-confirmar-final" onclick="confirmarPedido()">✔ CONFIRMAR RETIRADA</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ═══ TELA 6: DEVOLUÇÃO ════════════════════════════════════ -->
+<div id="tela-devolucao" class="tela">
+  <header class="header-totem">
+    <button class="btn-voltar" onclick="irPara('tela-menu')">← VOLTAR</button>
+    <div class="header-center"><span class="header-titulo">↩ DEVOLUÇÃO</span></div>
+    <div class="header-right"></div>
+  </header>
+ 
+  <div class="devolucao-intro">
+    <p>Selecione os itens que deseja devolver:</p>
+  </div>
+ 
+  <div class="itens-devolucao" id="listaItensDevolver">
+    <!-- preenchido por JS -->
+  </div>
+ 
+  <div class="devolucao-footer">
+    <button class="btn-confirmar-dev" id="btnConfirmarDev" onclick="confirmarDevolucao()" disabled>
+      ↩ CONFIRMAR DEVOLUÇÃO
+    </button>
+  </div>
+</div>
+ 
+<!-- ═══ TELA 7: SUCESSO ═══════════════════════════════════════ -->
+<div id="tela-sucesso" class="tela">
+  <div class="sucesso-conteudo">
+    <div class="sucesso-icon" id="sucessoIcon">✔</div>
+    <h2 class="sucesso-titulo" id="sucessoTitulo">RETIRADA CONFIRMADA!</h2>
+    <p class="sucesso-msg" id="sucessoMsg">Aguarde, os armários estão sendo abertos...</p>
+    <div class="armarios-info" id="armariosInfo"></div>
+    <div class="sucesso-timer">
+      <p>Retornando à tela inicial em <span id="contadorSucesso">10</span>s</p>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button class="btn-inicio" onclick="sair()">⌂ IR PARA INÍCIO</button>
+  </div>
+</div>
+ 
+<!-- ═══ OVERLAY DE LOADING ════════════════════════════════════ -->
+<div id="overlay-loading" class="overlay-loading oculto">
+  <div class="loading-spinner"></div>
+  <p id="loadingMsg">Aguarde...</p>
+</div>
+ 
+<!-- ═══ OVERLAY DE ERRO ═══════════════════════════════════════ -->
+<div id="overlay-erro" class="overlay-erro oculto">
+  <div class="erro-box">
+    <div class="erro-icon">✕</div>
+    <p id="erroMsg">Erro</p>
+    <button onclick="fecharErro()">FECHAR</button>
+  </div>
+</div>
+ 
+<script src="totem.js"></script>
+</body>
+</html>
